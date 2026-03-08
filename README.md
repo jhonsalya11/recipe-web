@@ -1,59 +1,131 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🍳 Recipe Web App
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A personal recipe management web application built with **Laravel 12**, **Laravel Passport**, and **Bootstrap**. Browse, create, and organize your recipes with detailed ingredients and step-by-step cooking instructions.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Authentication** — Secure login via Passport (single-user, no self-registration)
+- **Recipe Listing** — Homepage with a card grid of all saved recipes
+- **Recipe Creation** — Add recipes with title, description, ingredients (with quantities & units), and ordered cooking steps
+- **Recipe Detail** — View full recipe info including an ingredients table and numbered steps
+- **Ingredient Master Data** — Manage a master list of ingredients categorized as protein, vegetable, or seasoning
+- **Unit Master Data** — Manage measurement units (grams, cups, tablespoons, etc.) with duplicate prevention
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Layer          | Technology                          |
+|----------------|-------------------------------------|
+| Backend        | Laravel 12 (PHP 8.2+)              |
+| Authentication | Laravel Passport                    |
+| Frontend       | Blade Templates + Bootstrap 5       |
+| Database       | MySQL 8.0 (Dockerized)             |
+| Testing        | PHPUnit                            |
 
-## Learning Laravel
+## Getting Started
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### Prerequisites
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.2+
+- Composer
+- Node.js & npm
+- Docker & Docker Compose
 
-## Laravel Sponsors
+### Installation
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+# Clone the repository
+git clone <repository-url>
+cd recipe-web
 
-### Premium Partners
+# Install PHP dependencies
+composer install
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+# Install frontend dependencies and build assets
+npm install
+npm run build
 
-## Contributing
+# Copy environment file and generate app key
+cp .env.example .env
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Database Setup
 
-## Code of Conduct
+```bash
+# Start the MySQL Docker container
+docker compose up -d
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# Update .env with these database credentials:
+# DB_CONNECTION=mysql
+# DB_HOST=127.0.0.1
+# DB_PORT=3306
+# DB_DATABASE=recipe_db
+# DB_USERNAME=recipe_user
+# DB_PASSWORD=password
 
-## Security Vulnerabilities
+# Run migrations
+php artisan migrate
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# Install Passport encryption keys
+php artisan passport:install
+
+# Seed the default admin user
+php artisan db:seed
+```
+
+### Running the App
+
+```bash
+# Start the development server
+php artisan serve
+```
+
+Visit `http://127.0.0.1:8000` and log in with:
+- **Email:** admin@email.com
+- **Password:** password
+
+### Running Tests
+
+```bash
+# Create the test database first (one-time setup)
+docker exec recipe_mysql mysql -u root -ppassword \
+  -e "CREATE DATABASE IF NOT EXISTS recipe_db_test; GRANT ALL PRIVILEGES ON recipe_db_test.* TO 'recipe_user'@'%'; FLUSH PRIVILEGES;"
+
+# Run the test suite
+./vendor/bin/phpunit
+```
+
+## Project Structure
+
+```
+app/
+├── Http/
+│   ├── Controllers/
+│   │   ├── RecipeController.php
+│   │   ├── IngredientMasterController.php
+│   │   └── UnitMasterController.php
+│   └── Requests/
+│       ├── StoreRecipeRequest.php
+│       ├── StoreIngredientMasterRequest.php
+│       └── StoreUnitMasterRequest.php
+├── Models/
+│   ├── Recipe.php
+│   ├── RecipeIngredient.php
+│   ├── RecipeStep.php
+│   ├── IngredientMaster.php
+│   ├── UnitMaster.php
+│   └── User.php
+resources/views/
+├── layouts/app.blade.php
+├── recipes/
+│   ├── index.blade.php
+│   ├── create.blade.php
+│   └── show.blade.php
+└── master/
+    ├── ingredients/index.blade.php
+    └── units/index.blade.php
+```
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
